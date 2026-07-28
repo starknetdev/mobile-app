@@ -3,6 +3,7 @@
   "close": "Close",
   "returnToApp": "Return to app",
   "returnToAppNamed": "Return to {{name}}",
+  "returnToPreviousApp": "Return to the app you came from",
   "loading": "Loading...",
   "slideToVerify": "Slide to verify",
   "time": "Time",

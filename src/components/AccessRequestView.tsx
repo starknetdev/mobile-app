@@ -86,6 +86,7 @@ import { FaceMatchMode, type CosineScore } from "@/services/facematch/asn"
 import { AttestationContainer } from "@/services/facematch/facematch"
 import { getLoadingText } from "@/lib/utils/accessReq"
 import { LoadingOverlay } from "./AccessRequest/LoadingOverlay"
+import type { ParsedQRCodeData } from "@/hooks/useParseDeepLinkParams"
 import { HistoryService } from "@/services/HistoryService"
 // import { setAccessRequestVisible, setCurrentDeepLinkTopic } from "@/lib/navigationState"
 import { msgFromError } from "@/services/facematch/utils"
@@ -124,7 +125,7 @@ const isSafeReturnUrl = (url: string | null | undefined): url is string => {
 
 interface AccessRequestViewProps {
   onClose: () => void
-  credentialsRequest: QRCodeData | null
+  credentialsRequest: ParsedQRCodeData | null
   passport: PassportViewModel | null
 }
 
@@ -409,13 +410,16 @@ const AccessRequestView = ({ onClose, credentialsRequest, passport }: AccessRequ
 
   const handleComplete = useCallback(() => {
     const returnDeepLink = credentialsRequest?.returnDeepLink
-    if (isSafeReturnUrl(returnDeepLink)) {
+    // "back": the user is guided back to the app they came from (the overlay
+    // shows the copy); opening a URL here would eject them into the default
+    // browser, which is not where their session lives.
+    if (credentialsRequest?.returnBehavior !== "back" && isSafeReturnUrl(returnDeepLink)) {
       Linking.openURL(returnDeepLink).catch((error) => {
         console.log("Failed to open returnDeepLink:", error)
       })
     }
     closeModal()
-  }, [credentialsRequest?.returnDeepLink, closeModal])
+  }, [credentialsRequest?.returnDeepLink, credentialsRequest?.returnBehavior, closeModal])
 
   useEffect(() => {
     if (!settings.generatingBaseSubproofs && waitingForBaseSubproofs) {
@@ -1298,6 +1302,7 @@ const AccessRequestView = ({ onClose, credentialsRequest, passport }: AccessRequ
                   loadingText={loadingText}
                   onComplete={handleComplete}
                   returnDeepLink={credentialsRequest?.returnDeepLink}
+                  returnBehavior={credentialsRequest?.returnBehavior}
                   returnAppName={credentialsRequest?.service?.name}
                 />
               </View>

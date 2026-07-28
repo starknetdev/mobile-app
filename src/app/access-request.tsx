@@ -4,7 +4,7 @@ import { useLocalSearchParams, router } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import AccessRequestView from "@/components/AccessRequestView"
 import { useSettings } from "@/context/SettingsContext"
-import { QRCodeData } from "@zkpassport/utils"
+import type { ParsedQRCodeData } from "@/hooks/useParseDeepLinkParams"
 
 const AccessRequestModal = () => {
   const {
@@ -27,6 +27,7 @@ const AccessRequestModal = () => {
     uniqueIdentifierType,
     oprfKeyId,
     returnDeepLink,
+    returnBehavior,
   } = useLocalSearchParams()
   const { currentPassport, settings, passports } = useSettings()
 
@@ -61,7 +62,7 @@ const AccessRequestModal = () => {
   }
 
   // Reconstruct the QRCodeData from URL params
-  const credentialsRequest: QRCodeData | null = topic
+  const credentialsRequest: ParsedQRCodeData | null = topic
     ? {
         topic: topic as string,
         query: query ? JSON.parse(decodeURIComponent(query as string)) : undefined,
@@ -83,6 +84,7 @@ const AccessRequestModal = () => {
         uniqueIdentifierType: uniqueIdentifierType != null ? Number(uniqueIdentifierType) : null,
         oprfKeyId: (oprfKeyId as string) ?? null,
         returnDeepLink: (returnDeepLink as string) ?? null,
+        returnBehavior: returnBehavior === "back" ? ("back" as const) : null,
       }
     : null
 

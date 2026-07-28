@@ -14,6 +14,7 @@ export const LoadingOverlay = ({
   onComplete,
   loadingText,
   returnDeepLink,
+  returnBehavior,
   returnAppName,
 }: {
   isLoading: boolean
@@ -22,6 +23,9 @@ export const LoadingOverlay = ({
   onComplete?: () => void
   loadingText?: string
   returnDeepLink?: string | null
+  /** "back" = guide the user back to the app they came from instead of
+   * opening returnDeepLink (webview / non-default-browser flows). */
+  returnBehavior?: "url" | "back" | null
   returnAppName?: string | null
 }) => {
   const { t } = useTranslation()
@@ -78,13 +82,15 @@ export const LoadingOverlay = ({
           onContinue={onComplete || (() => {})}
           initialCountdown={5}
           primaryTextOverride={
-            returnDeepLink
-              ? returnAppName
-                ? t("returnToAppNamed", { name: returnAppName })
-                : t("returnToApp")
-              : undefined
+            returnBehavior === "back"
+              ? t("returnToPreviousApp")
+              : returnDeepLink
+                ? returnAppName
+                  ? t("returnToAppNamed", { name: returnAppName })
+                  : t("returnToApp")
+                : undefined
           }
-          disableAutoContinue={!!returnDeepLink}
+          disableAutoContinue={!!returnDeepLink || returnBehavior === "back"}
         />
       ) : null}
     </>

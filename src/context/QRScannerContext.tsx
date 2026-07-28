@@ -5,6 +5,8 @@ import { router } from "expo-router"
 import { useTranslation } from "react-i18next"
 import type { QRCodeData } from "@zkpassport/utils"
 
+import type { ParsedQRCodeData } from "@/hooks/useParseDeepLinkParams"
+
 import { checkCameraPermission } from "@/lib/permissions"
 import { useSettings } from "@/context/SettingsContext"
 import { useWebSocket } from "@/context/WebSocketContext"
@@ -22,7 +24,7 @@ interface QRScannerContextType {
   isShowingScanner: boolean
   openScanner: () => Promise<boolean>
   closeScanner: () => void
-  handleScannedCode: (data: QRCodeData, source?: "qr" | "deeplink") => Promise<void>
+  handleScannedCode: (data: ParsedQRCodeData, source?: "qr" | "deeplink") => Promise<void>
   isCodeScanHandled: () => boolean
   setCodeScanHandled: (handled: boolean) => void
 }
@@ -66,7 +68,7 @@ export function QRScannerProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const handleScannedCode = useCallback(
-    async (data: QRCodeData, source: "qr" | "deeplink" = "qr") => {
+    async (data: ParsedQRCodeData, source: "qr" | "deeplink" = "qr") => {
       if (!settings.passports || settings.passports.length === 0) {
         Alert.alert(t("home.noID"), t("home.scanIDFirst"))
         return
@@ -175,6 +177,7 @@ export function QRScannerProvider({ children }: { children: React.ReactNode }) {
             data.uniqueIdentifierType != null ? String(data.uniqueIdentifierType) : undefined,
           oprfKeyId: data.oprfKeyId ?? undefined,
           returnDeepLink: source === "deeplink" ? (data.returnDeepLink ?? undefined) : undefined,
+          returnBehavior: source === "deeplink" ? (data.returnBehavior ?? undefined) : undefined,
           passportId: settings.activePassport, // Pass the currently selected passport ID
         },
       } as const
